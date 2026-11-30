@@ -92,8 +92,8 @@ Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos ent
 - Se respetan el `AGENTS.md`, el `CODING_STANDARDS.md` del repo (si no tiene, el común de KairOS_Protocol) y las restricciones del proyecto destino.
 - Datos sintéticos: no se usan datos reales de personas ni de clientes.
 - En un worktree con trabajo del implementador nunca se hace `git stash`, `checkout` ni `reset`. Para comparar con HEAD se usa un worktree temporal propio.
-- **Guardarraíles ejecutables antes que reglas escritas** (`CODING_STANDARDS.md`, preámbulo y §7). Para llegar a producción, cada proyecto debe tener en CI, bloqueando el merge: lint, comprobación de tipos (si el lenguaje la tiene), su suite de tests y un escaneo de secretos. Si a un proyecto le falta alguno, es una tarea propia, no algo que se arregle de paso.
-- Si la auditoría encuentra un fallo que una regla de CI habría detectado, se propone añadir esa regla.
+- **Guardarraíles ejecutables antes que reglas escritas** (`CODING_STANDARDS.md`, preámbulo y §7). Para llegar a producción, cada proyecto debe tener en CI, bloqueando el merge: lint, comprobación de tipos (si el lenguaje la tiene), su suite de tests, un escaneo de secretos y un análisis de fallos conocidos en sus dependencias que bloquea solo los fallos que introduce el PR (`CODING_STANDARDS.md` §7). Si a un proyecto le falta alguno, es una tarea propia, no algo que se arregle de paso.
+- Si la auditoría encuentra un fallo que una regla de CI habría detectado, se propone añadir esa regla. Si es la segunda vez que aparece el mismo tipo de fallo y se puede describir como un patrón de código, se convierte en regla del repo (ast-grep o Semgrep), no en otro aviso escrito.
 
 ## Lista de auditoría
 
@@ -105,7 +105,7 @@ El resultado es **OK** o **REHACER con el motivo exacto**. Se comprueba:
 - el auditor vuelve a lanzar él mismo los tests y checks; no se fía del informe del implementador. Se mira la cola de la salida, no solo el resumen;
 - los fallos que ya estaban en la línea base no cuentan, pero no han empeorado;
 - `git diff --stat` solo toca lo que el alcance permite; en la vía OpenCode, ningún test ni check tocado;
-- se lee el diff de las funciones tocadas, con su contexto, y se revisan 2–3 puntos delicados;
+- se lee el diff de las funciones tocadas, con su contexto, y se revisan 2–3 puntos delicados. Si el `AGENTS.md` del proyecto tiene la sección «Puntos delicados», se revisan siempre los que afecten a lo que toca el diff; si la auditoría descubre uno nuevo, se añade allí en una línea;
 - no hay lógica añadida solo para pasar un test;
 - no hay código duplicado, abstracciones que nadie pidió ni comportamiento fuera de los criterios (son los olores «Duplicated Code» y «Speculative Generality» de `.agents/skills/code-review/SKILL.md`, más el «scope creep» de su eje Spec);
 - lo nuevo no existía ya: por cada función, componente o estilo nuevo del diff, se busca en el repo (`grep` del nombre, de la clase CSS o de lo que hace) si había uno que servía. El diff solo no lo muestra. Si había uno, es REHACER salvo que el encargo explique por qué no se usa;

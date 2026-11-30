@@ -80,6 +80,12 @@ Immediately before publication, enumerate the changed files and run the smallest
 
 AI review (any model) never substitutes for required deterministic evidence.
 
+Security checks are executable too. A repository that ships code runs, besides the secret scan, a dependency vulnerability scan over its lockfiles (OSV-Scanner) in CI. On pull requests it blocks merge only for vulnerabilities the change introduces (the PR-diff mode of `google/osv-scanner-action`); vulnerabilities already present are a tracked task of their own, prioritized by whether the package ships to users or is only a build or test tool. A finding is fixed, or ignored in the scanner's own config with a one-line reason; it is never silenced without a reason. Shell scripts are checked with ShellCheck.
+
+Generic static-analysis rule packs (for example Semgrep's default rules) are not required: measured on our repositories (2026-11-30) they produced mostly false positives. Static rules earn their place as project rules written from real findings, as below.
+
+When review finds the same kind of defect twice and it can be written as a code pattern, it becomes a project rule (ast-grep or Semgrep) in the repo instead of another prose warning.
+
 ## 8. Fail explicitly when correctness requires knowledge
 
 Do not hide invariant, authority, persistence or safety failures behind silent fallbacks, guessed defaults or "best effort" success.
