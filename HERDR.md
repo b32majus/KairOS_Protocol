@@ -24,6 +24,7 @@ herdr pane wait-output "$P" --regex '^__FIN rc=[0-9]+' --timeout 1800000
 
 - La espera (`wait-output`) se lanza como Bash en segundo plano desde Claude Code, para que llegue el aviso de fin sin bloquear la sesión.
 - La regex va anclada (`^`) y pide dígitos, para no casar con la propia línea del comando.
+- **Un panel por encargo; no reutilizar paneles.** `wait-output` lee también lo que ya está en pantalla: en un panel reutilizado casa al instante con el `__FIN` del encargo anterior y da por terminado uno que sigue corriendo (Urgencias R1.3, 19-12). Si hay que reutilizarlo, esperar por proceso (`until ! pgrep -f '<encargo>'; do sleep 20; done` en segundo plano) y comprobar el log antes de auditar.
 - Al terminar: se lee el log, se audita y se cierra el panel (`herdr pane close "$P"`; solo paneles propios).
 - Varios encargos en paralelo: un panel por encargo (máximo 7 por modelo, `dia/OPENCODE.md`). Si el panel actual es ancho, se divide a la derecha; si es estrecho o alto, hacia abajo; si ya no caben, una pestaña propia (`herdr tab create --no-focus`).
 
