@@ -97,7 +97,7 @@ Se aplica la lista de auditoría de `dia/README.md`. Además:
 En tareas M o sensibles se lanza además el segundo revisor (`dia/README.md`, «Segundo revisor»), antes de que el auditor dé el veredicto y sin pasarle la auditoría:
 
 ```
-cd <worktree> && opencode run -m openai/gpt-6.2-sol "Eres REVISOR de solo lectura. PROHIBIDO editar ficheros, ejecutar git que modifique nada, instalar o delegar. Lee los criterios y el encargo de <ruta absoluta del encargo> y revisa el diff (git diff <rama base> y git status). Si el diff toca una regla de negocio o cómo se crea o cambia un dato, revisa también las demás vías del código que cambian ese dato o aplican esa regla, aunque el diff no las toque. Busca: criterios no cumplidos o sin test, lógica añadida solo para pasar un test, decisiones que el encargo no tomaba y el implementador tomó por su cuenta, cambios que ningún criterio pide, errores de lógica, casos límite, seguridad y datos. Responde en ≤15 líneas: un hallazgo por línea (fichero:línea · qué falla · gravedad alta/media/baja), o «sin hallazgos»." > <ruta ABSOLUTA del log> 2>&1
+cd <worktree> && opencode run -m opencode-go/glm-5.3-flash "Eres REVISOR de solo lectura. PROHIBIDO editar ficheros, ejecutar git que modifique nada, instalar o delegar. Lee los criterios y el encargo de <ruta absoluta del encargo> y revisa el diff (git diff <rama base> y git status). Si el diff toca una regla de negocio o cómo se crea o cambia un dato, revisa también las demás vías del código que cambian ese dato o aplican esa regla, aunque el diff no las toque. Busca: criterios no cumplidos o sin test, lógica añadida solo para pasar un test, decisiones que el encargo no tomaba y el implementador tomó por su cuenta, cambios que ningún criterio pide, errores de lógica, casos límite, seguridad y datos. Responde en ≤15 líneas: un hallazgo por línea (fichero:línea · qué falla · gravedad alta/media/baja), o «sin hallazgos»." > <ruta ABSOLUTA del log> 2>&1
 ```
 
 En tareas **sensibles**, se añade a esa misma orden, antes de «Responde en ≤15 líneas»:
@@ -106,7 +106,7 @@ En tareas **sensibles**, se añade a esa misma orden, antes de «Responde en ≤
 Además, ATACA lo que toca el diff como lo haría alguien con malas intenciones, solo en local y con datos sintéticos, sin editar nada: entra sin sesión o con un usuario pide datos de otro; prueba contraseñas o códigos sin límite; intenta saltarte cada regla de negocio por otra vía que no sea el botón; mete en cada entrada texto muy largo, HTML, <script>, caracteres especiales y números en el límite; busca claves, contraseñas o datos reales en el código, en lo publicado y en lo que llega al navegador. Puedes arrancar la app en local y mandarle peticiones; di qué intentaste aunque no encuentres nada.
 ```
 
-- Si el auditor es Cora o no hay OpenAI, se cambia `-m` por el modelo de OpenCode Go que no implementó.
+- Si implementó GLM, se cambia `-m` por `opencode-go/deepseek-v4.1-flash`. Un modelo de OpenAI, solo si Sil lo pide.
 - Tras la revisión, `git status` del worktree debe seguir igual. Si cambió, se descarta su informe y se avisa a Sil.
 
 ## 6. Documentos mecánicos

@@ -10,7 +10,7 @@ La fase Implementar tiene **dos vías**, y las dos son DIA: **Pi con ODD** (`gen
 - ODD no es todo DIA: es solo lo que hace `gentle-ai` dentro de la vía Pi (explorar, escribir el test, implementar y verificar).
 - Un arreglo pequeño y claro no necesita el protocolo entero: se hace directamente. DIA es para tramos medianos o con riesgo, y lo grande o desatendido va a Metis.
 - Exploración: un modelo barato busca y el fuerte lee solo lo que decide el diseño y comprueba por sí mismo los puntos que deciden.
-- Suscripciones (25-11): todo lo barato va por **OpenCode Go** (`opencode-go/...`); los modelos de OpenAI van por la suscripción de ChatGPT, desde OpenCode (`openai/...`) o Pi (`openai-codex/...`). Ambas están iniciadas en OpenCode, Pi y Hermes. NaN ya no existe.
+- Suscripciones: todo lo barato va por **OpenCode Go** (`opencode-go/...`), incluidas las revisiones. **Los modelos de OpenAI no se usan salvo que Sil lo pida** (decisión de Sil, 27-11: no lanzar Sol en OpenCode porque agota la cuota de ChatGPT; Luna gasta esa misma cuota). NaN ya no existe.
 
 ## Elegir la vía de implementación
 
@@ -22,6 +22,7 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 | **OpenCode directo** (`dia/OPENCODE.md`) | Quien diseña puede escribir el test RED o el check que hace de contrato y nombrar las funciones a tocar. Tramos de 1 a 3 funcionalidades, arreglos pequeños, checks de QA de solo lectura. Se busca la vuelta más corta. | Diff en el worktree y una respuesta de ≤12 líneas. |
 
 - Si las dos sirven, se usa la más barata en conjunto: OpenCode directo cuando el contrato ya está escrito; Pi + ODD cuando escribirlo costaría más al diseñador que al implementador.
+- **Hoy la vía Pi necesita GO de Sil**: su perfil gasta cuota de ChatGPT (ver «Perfil de la vía Pi»).
 - Si el trabajo no se puede atender, dura horas o toca áreas de riesgo, no es DIA: es **Metis** (`PROTOCOLOS.md`).
 
 ## Roles
@@ -66,23 +67,23 @@ Que audite alguien que no implementó evita que el mismo criterio valide su prop
 - **Sensible**: toca datos clínicos o personales, permisos o autenticación, migraciones o borrados, pagos o envíos a terceros. Si además es grande o desatendido, va a Metis.
 - Se dice el tamaño y si es sensible en la primera respuesta (`ARRANQUE.md` §5). En la duda, se trata como M.
 
-## Quién revisa según el tamaño (norma de Sil, 25-11)
+## Quién revisa según el tamaño (norma de Sil, 25-11; modelos según su decisión del 27-11)
 
 | Tarea | Revisión |
 | --- | --- |
-| Pequeña (S) | Una auditoría, con `openai/gpt-6-luna` y razonamiento alto. |
-| Mediana (M) | El auditor fuerte más un segundo revisor `openai/gpt-6.2-sol`. |
-| Sensible o de riesgo (datos clínicos o personales, permisos, borrados, pagos) | `openai/gpt-6.2-sol` como segundo revisor y, además, el ataque descrito más abajo. |
+| Pequeña (S) | Una auditoría, con `opencode-go/glm-5.3-flash` (`opencode-go/deepseek-v4.1-flash` si implementó GLM). |
+| Mediana (M) | El auditor fuerte más un segundo revisor `opencode-go/glm-5.3-flash`. |
+| Sensible o de riesgo (datos clínicos o personales, permisos, borrados, pagos) | `opencode-go/glm-5.3-flash` como segundo revisor y, además, el ataque descrito más abajo. |
 
-Luna hace el grueso de las revisiones porque gasta menos cuota de ChatGPT; Sol se reserva para lo que pide el mejor juicio. Es una regla de reparto, no una medición: si en un tramo mediano se revisa a ciegas con los dos, se anota qué encontró cada uno para ajustarla.
+Si GLM implementó, donde la tabla dice GLM revisa `opencode-go/deepseek-v4.1-flash`: quien revisa nunca es de la familia que implementó.
 
 ## Segundo revisor (tareas M o sensibles)
 
 Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos entran en el único veredicto OK o REHACER.
 
 - **Modelo de otra familia** que el implementador y que el auditor, para que no compartan puntos ciegos:
-  - por defecto `openai/gpt-6.2-sol` en OpenCode (suscripción de OpenAI, cuota fija);
-  - si el auditor es Cora (también OpenAI), o OpenAI no está disponible: el modelo de OpenCode Go que no implementó (`opencode-go/glm-5.3-flash` si implementó deepseek, y al revés).
+  - por defecto `opencode-go/glm-5.3-flash` en OpenCode; si GLM implementó, `opencode-go/deepseek-v4.1-flash`;
+  - un modelo de OpenAI, solo si Sil lo pide.
 - **Ciego**: recibe los criterios, el encargo o documento de tarea y el diff. Nunca la auditoría ni las conclusiones de quien diseñó.
 - **Zona completa, no solo el diff**: si el diff toca una regla de negocio o la forma en que se crea o cambia un dato, el revisor mira también las demás vías del código que cambian ese mismo dato o aplican esa misma regla (otra pantalla, otra orden, el generador automático, deshacer, importar), aunque el diff no las toque. El encargo nunca le pide «solo el cambio nuevo» ni «no repetir revisiones anteriores». Por qué (prueba del 20-12): en noviembre un revisor con encargo de «solo el cambio nuevo» aprobó una versión de Symphonia que tenía fallos graves; con encargo de zona completa, ese mismo modelo encontró 4 de los 5.
 - **Solo lectura**: no edita ni arregla. Orden de lanzamiento en `dia/OPENCODE.md` §5.
@@ -136,7 +137,7 @@ Tras **dos REHACER seguidos de la misma tarea**: parar y avisar a Sil. Puede que
 
 ### Implementador por defecto: `opencode-go/deepseek-v4.1-flash`
 
-Desde el 20-11 los modelos baratos se usan por **OpenCode Go** (proveedor `opencode-go`), que sustituye a NaN (cancelado). Los modelos de OpenAI van aparte, por la suscripción de ChatGPT.
+Desde el 20-11 los modelos baratos se usan por **OpenCode Go** (proveedor `opencode-go`), que sustituye a NaN (cancelado). Los modelos de OpenAI solo se usan si Sil lo pide.
 
 En todo KairOS el implementador por defecto es `opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash). Con una orden bien especificada rinde como `glm-5.3-flash`. Su fallo conocido es despistarse de rol: leer el `AGENTS.md` de un repo con agentes coordinadores, creerse coordinador y no editar nada. Para evitarlo, siempre:
 
@@ -161,6 +162,8 @@ En todo KairOS el implementador por defecto es `opencode-go/deepseek-v4.1-flash`
 - Lo medido viene de Nexus (27-10 a 08-11, con NaN): muestra pequeña. Detalle en `/srv/kairos-lab/proyectos/nexus/MEDICION_MODELOS_20261108.md`.
 
 ### Perfil de la vía Pi
+
+**Aviso: no usar la vía Pi sin GO de Sil.** Este perfil revisa con Luna y Sol, que gastan la cuota de ChatGPT. Se quita el aviso cuando el perfil deje de usarlos.
 
 Perfil `go-sprint` de gentle-pi (activo desde el 20-11):
 
