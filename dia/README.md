@@ -10,7 +10,7 @@ La fase Implementar tiene **dos vías**, y las dos son DIA: **Pi con ODD** (`gen
 - ODD no es todo DIA: es solo lo que hace `gentle-ai` dentro de la vía Pi (explorar, escribir el test, implementar y verificar).
 - Un arreglo pequeño y claro no necesita el protocolo entero: se hace directamente. DIA es para tramos medianos o con riesgo, y lo grande o desatendido va a Metis.
 - Exploración: un modelo barato busca y el fuerte lee solo lo que decide el diseño y comprueba por sí mismo los puntos que deciden.
-- Suscripciones (25-11): todo lo barato va por **OpenCode Go** (`opencode-go/...`); los modelos de OpenAI van por la suscripción de ChatGPT, desde OpenCode (`openai/...`) o Pi (`openai-codex/...`). Ambas están iniciadas en OpenCode, Pi y Hermes. NaN ya no existe.
+- Suscripciones: todo lo barato va por **OpenCode Go** (`opencode-go/...`), incluidas las revisiones. **Los modelos de OpenAI no se usan salvo que Sil lo pida** (en trabajo especialmente sensible o complejo se le pregunta, ver «Segundo revisor») (decisión de Sil, 27-11: no lanzar Sol en OpenCode porque agota la cuota de ChatGPT; Luna gasta esa misma cuota). NaN ya no existe.
 
 ## Elegir la vía de implementación
 
@@ -22,6 +22,7 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 | **OpenCode directo** (`dia/OPENCODE.md`) | Quien diseña puede escribir el test RED o el check que hace de contrato y nombrar las funciones a tocar. Tramos de 1 a 3 funcionalidades, arreglos pequeños, checks de QA de solo lectura. Se busca la vuelta más corta. | Diff en el worktree y una respuesta de ≤12 líneas. |
 
 - Si las dos sirven, se usa la más barata en conjunto: OpenCode directo cuando el contrato ya está escrito; Pi + ODD cuando escribirlo costaría más al diseñador que al implementador.
+- Pi, solo con modelos que no sean de OpenAI (ver «Perfil de la vía Pi»).
 - Si el trabajo no se puede atender, dura horas o toca áreas de riesgo, no es DIA: es **Metis** (`PROTOCOLOS.md`).
 
 ## Roles
@@ -31,6 +32,15 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 | Diseñar | Claude Code o Cora (ChatGPT), con Sil | Acuerdan el comportamiento esperado y escriben el documento de tarea (vía Pi) o el test RED y el encargo (vía OpenCode). |
 | Implementar | Pi con `gentle-pi` (ODD) u OpenCode directo, con modelos baratos de OpenCode Go | Ejecuta el documento o el encargo en una rama y un worktree propios. |
 | Auditar | Claude o Cora, siempre quien **no** implementó | Aplica la lista de auditoría y responde OK o REHACER. |
+
+**Dónde está la línea entre diseñar e implementar (norma de Sil, 21-12-2026):**
+
+- El modelo fuerte escribe el contrato, las definiciones de datos y las pruebas. **No escribe el código de la herramienta**, tampoco generadores, migraciones o scripts mecánicos, aunque acabe de escribir los datos que usan y tenga los ficheros abiertos: eso va en un encargo.
+- Excepción: los arreglos de pocas líneas y lo que exige razonar qué significa una cifra (qué cuenta una medida, un denominador, una simulación) los hace el fuerte. Delegarlos ha costado varias rondas de corrección.
+- Lo que escriba el fuerte también lo revisa a ciegas un modelo de otra familia. Si además tuvo que adaptar la comprobación, se le dice al revisor.
+- Al empezar el tramo se le dice a Sil quién hace cada parte.
+
+Por qué (21-12-2026, Urgencias R1.7d2): el modelo fuerte escribió unas 90 líneas del generador del catálogo a continuación de los datos, por inercia, con la norma general ya escrita.
 
 Que audite alguien que no implementó evita que el mismo criterio valide su propio trabajo. El test que hace de contrato tampoco lo audita quien lo escribió: en la vía OpenCode lo escribe quien diseña y el implementador no puede tocarlo; en la vía Pi lo escribe ODD a partir de criterios verificables y lo revisa el auditor.
 
@@ -57,23 +67,23 @@ Que audite alguien que no implementó evita que el mismo criterio valide su prop
 - **Sensible**: toca datos clínicos o personales, permisos o autenticación, migraciones o borrados, pagos o envíos a terceros. Si además es grande o desatendido, va a Metis.
 - Se dice el tamaño y si es sensible en la primera respuesta (`ARRANQUE.md` §5). En la duda, se trata como M.
 
-## Quién revisa según el tamaño (norma de Sil, 25-11)
+## Quién revisa según el tamaño (norma de Sil, 25-11; modelos según su decisión del 27-11)
 
 | Tarea | Revisión |
 | --- | --- |
-| Pequeña (S) | Una auditoría, con `openai/gpt-6-luna` y razonamiento alto. |
-| Mediana (M) | El auditor fuerte más un segundo revisor `openai/gpt-6.2-sol`. |
-| Sensible o de riesgo (datos clínicos o personales, permisos, borrados, pagos) | `openai/gpt-6.2-sol` como segundo revisor y, además, el ataque descrito más abajo. |
+| Pequeña (S) | Una auditoría, con `opencode-go/glm-5.3-flash` (`opencode-go/deepseek-v4.1-flash` si implementó GLM). |
+| Mediana (M) | El auditor fuerte más un segundo revisor `opencode-go/glm-5.3-flash`. |
+| Sensible o de riesgo (datos clínicos o personales, permisos, borrados, pagos) | `opencode-go/glm-5.3-flash` como segundo revisor y, además, el ataque descrito más abajo. |
 
-Luna hace el grueso de las revisiones porque gasta menos cuota de ChatGPT; Sol se reserva para lo que pide el mejor juicio. Es una regla de reparto, no una medición: si en un tramo mediano se revisa a ciegas con los dos, se anota qué encontró cada uno para ajustarla.
+Si GLM implementó, donde la tabla dice GLM revisa `opencode-go/deepseek-v4.1-flash`: quien revisa nunca es de la familia que implementó.
 
 ## Segundo revisor (tareas M o sensibles)
 
 Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos entran en el único veredicto OK o REHACER.
 
 - **Modelo de otra familia** que el implementador y que el auditor, para que no compartan puntos ciegos:
-  - por defecto `openai/gpt-6.2-sol` en OpenCode (suscripción de OpenAI, cuota fija);
-  - si el auditor es Cora (también OpenAI), o OpenAI no está disponible: el modelo de OpenCode Go que no implementó (`opencode-go/glm-5.3-flash` si implementó deepseek, y al revés).
+  - por defecto `opencode-go/glm-5.3-flash` en OpenCode; si GLM implementó, `opencode-go/deepseek-v4.1-flash`;
+  - en trabajo **especialmente sensible o complejo**, antes de lanzarlo se pregunta a Sil si revisa GLM o Sol (`openai/gpt-6.2-sol`); decide según la cuota que quede. Sin su respuesta no se lanza Sol.
 - **Ciego**: recibe los criterios, el encargo o documento de tarea y el diff. Nunca la auditoría ni las conclusiones de quien diseñó.
 - **Zona completa, no solo el diff**: si el diff toca una regla de negocio o la forma en que se crea o cambia un dato, el revisor mira también las demás vías del código que cambian ese mismo dato o aplican esa misma regla (otra pantalla, otra orden, el generador automático, deshacer, importar), aunque el diff no las toque. El encargo nunca le pide «solo el cambio nuevo» ni «no repetir revisiones anteriores». Por qué (prueba del 20-12): en noviembre un revisor con encargo de «solo el cambio nuevo» aprobó una versión de Symphonia que tenía fallos graves; con encargo de zona completa, ese mismo modelo encontró 4 de los 5.
 - **Solo lectura**: no edita ni arregla. Orden de lanzamiento en `dia/OPENCODE.md` §5.
@@ -127,7 +137,7 @@ Tras **dos REHACER seguidos de la misma tarea**: parar y avisar a Sil. Puede que
 
 ### Implementador por defecto: `opencode-go/deepseek-v4.1-flash`
 
-Desde el 20-11 los modelos baratos se usan por **OpenCode Go** (proveedor `opencode-go`), que sustituye a NaN (cancelado). Los modelos de OpenAI van aparte, por la suscripción de ChatGPT.
+Desde el 20-11 los modelos baratos se usan por **OpenCode Go** (proveedor `opencode-go`), que sustituye a NaN (cancelado). Los modelos de OpenAI solo se usan si Sil lo pide.
 
 En todo KairOS el implementador por defecto es `opencode-go/deepseek-v4.1-flash` (DeepSeek V4.1 Flash). Con una orden bien especificada rinde como `glm-5.3-flash`. Su fallo conocido es despistarse de rol: leer el `AGENTS.md` de un repo con agentes coordinadores, creerse coordinador y no editar nada. Para evitarlo, siempre:
 
@@ -153,6 +163,8 @@ En todo KairOS el implementador por defecto es `opencode-go/deepseek-v4.1-flash`
 
 ### Perfil de la vía Pi
 
+**Pi se usa cuando convenga, solo con modelos que no sean de OpenAI, al menos por ahora (decisión de Sil, 21-12).** Si el perfil activo tiene alguno (Luna, Sol), no se usa hasta cambiarlo.
+
 Perfil `go-sprint` de gentle-pi (activo desde el 20-11):
 
 | Rol | Modelo |
@@ -161,8 +173,8 @@ Perfil `go-sprint` de gentle-pi (activo desde el 20-11):
 | fix-agent y judge-a | `opencode-go/glm-5.3-flash` |
 | explore | `opencode-go/deepseek-v4.1-flash` |
 | verify | `opencode-go/deepseek-v4.1-flash` |
-| judge-b y revisores | `openai-codex/gpt-6-luna` |
-| review-risk | `openai-codex/gpt-6.2-sol` |
+| judge-b y revisores | `opencode-go/glm-5.3-flash` (thinking high) |
+| review-risk | `opencode-go/glm-5.3-flash` (thinking high) |
 
 La fuente de verdad es `~/.pi/gentle-ai/models.json` (lo que Pi aplica); `profiles.json` guarda los perfiles. Se cambia con `/gentle:profiles` dentro de Pi (desde gentle-pi 4.5; `/gentle:models` ya no existe), no editando los `.md` de agentes.
 
