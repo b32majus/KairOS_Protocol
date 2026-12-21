@@ -173,8 +173,8 @@ Perfil `go-sprint` de gentle-pi (activo desde el 20-11):
 | fix-agent y judge-a | `opencode-go/glm-5.3-flash` |
 | explore | `opencode-go/deepseek-v4.1-flash` |
 | verify | `opencode-go/deepseek-v4.1-flash` |
-| judge-b y revisores | `openai-codex/gpt-6-luna` |
-| review-risk | `openai-codex/gpt-6.2-sol` |
+| judge-b y revisores | `opencode-go/glm-5.3-flash` (thinking high) |
+| review-risk | `opencode-go/glm-5.3-flash` (thinking high) |
 
 La fuente de verdad es `~/.pi/gentle-ai/models.json` (lo que Pi aplica); `profiles.json` guarda los perfiles. Se cambia con `/gentle:profiles` dentro de Pi (desde gentle-pi 4.5; `/gentle:models` ya no existe), no editando los `.md` de agentes.
 
