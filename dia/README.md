@@ -10,7 +10,7 @@ La fase Implementar tiene **dos vías**, y las dos son DIA: **Pi con ODD** (`gen
 - ODD no es todo DIA: es solo lo que hace `gentle-ai` dentro de la vía Pi (explorar, escribir el test, implementar y verificar).
 - Un arreglo pequeño y claro no necesita el protocolo entero: se hace directamente. DIA es para tramos medianos o con riesgo, y lo grande o desatendido va a Metis.
 - Exploración: un modelo barato busca y el fuerte lee solo lo que decide el diseño y comprueba por sí mismo los puntos que deciden.
-- Suscripciones: todo lo barato va por **OpenCode Go** (`opencode-go/...`), incluidas las revisiones. **Los modelos de OpenAI no se usan salvo que Sil lo pida** (decisión de Sil, 27-11: no lanzar Sol en OpenCode porque agota la cuota de ChatGPT; Luna gasta esa misma cuota). NaN ya no existe.
+- Suscripciones: todo lo barato va por **OpenCode Go** (`opencode-go/...`), incluidas las revisiones. **Los modelos de OpenAI no se usan salvo que Sil lo pida** (en trabajo especialmente sensible o complejo se le pregunta, ver «Segundo revisor») (decisión de Sil, 27-11: no lanzar Sol en OpenCode porque agota la cuota de ChatGPT; Luna gasta esa misma cuota). NaN ya no existe.
 
 ## Elegir la vía de implementación
 
@@ -22,7 +22,7 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 | **OpenCode directo** (`dia/OPENCODE.md`) | Quien diseña puede escribir el test RED o el check que hace de contrato y nombrar las funciones a tocar. Tramos de 1 a 3 funcionalidades, arreglos pequeños, checks de QA de solo lectura. Se busca la vuelta más corta. | Diff en el worktree y una respuesta de ≤12 líneas. |
 
 - Si las dos sirven, se usa la más barata en conjunto: OpenCode directo cuando el contrato ya está escrito; Pi + ODD cuando escribirlo costaría más al diseñador que al implementador.
-- **Hoy la vía Pi necesita GO de Sil**: su perfil gasta cuota de ChatGPT (ver «Perfil de la vía Pi»).
+- Pi, solo con modelos que no sean de OpenAI (ver «Perfil de la vía Pi»).
 - Si el trabajo no se puede atender, dura horas o toca áreas de riesgo, no es DIA: es **Metis** (`PROTOCOLOS.md`).
 
 ## Roles
@@ -83,7 +83,7 @@ Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos ent
 
 - **Modelo de otra familia** que el implementador y que el auditor, para que no compartan puntos ciegos:
   - por defecto `opencode-go/glm-5.3-flash` en OpenCode; si GLM implementó, `opencode-go/deepseek-v4.1-flash`;
-  - un modelo de OpenAI, solo si Sil lo pide.
+  - en trabajo **especialmente sensible o complejo**, antes de lanzarlo se pregunta a Sil si revisa GLM o Sol (`openai/gpt-6.2-sol`); decide según la cuota que quede. Sin su respuesta no se lanza Sol.
 - **Ciego**: recibe los criterios, el encargo o documento de tarea y el diff. Nunca la auditoría ni las conclusiones de quien diseñó.
 - **Zona completa, no solo el diff**: si el diff toca una regla de negocio o la forma en que se crea o cambia un dato, el revisor mira también las demás vías del código que cambian ese mismo dato o aplican esa misma regla (otra pantalla, otra orden, el generador automático, deshacer, importar), aunque el diff no las toque. El encargo nunca le pide «solo el cambio nuevo» ni «no repetir revisiones anteriores». Por qué (prueba del 20-12): en noviembre un revisor con encargo de «solo el cambio nuevo» aprobó una versión de Symphonia que tenía fallos graves; con encargo de zona completa, ese mismo modelo encontró 4 de los 5.
 - **Solo lectura**: no edita ni arregla. Orden de lanzamiento en `dia/OPENCODE.md` §5.
@@ -163,7 +163,7 @@ En todo KairOS el implementador por defecto es `opencode-go/deepseek-v4.1-flash`
 
 ### Perfil de la vía Pi
 
-**Aviso: no usar la vía Pi sin GO de Sil.** Este perfil revisa con Luna y Sol, que gastan la cuota de ChatGPT. Se quita el aviso cuando el perfil deje de usarlos.
+**Pi se usa cuando convenga, solo con modelos que no sean de OpenAI, al menos por ahora (decisión de Sil, 21-12).** Si el perfil activo tiene alguno (Luna, Sol), no se usa hasta cambiarlo.
 
 Perfil `go-sprint` de gentle-pi (activo desde el 20-11):
 
