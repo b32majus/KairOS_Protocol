@@ -32,6 +32,15 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 | Implementar | Pi con `gentle-pi` (ODD) u OpenCode directo, con modelos baratos de OpenCode Go | Ejecuta el documento o el encargo en una rama y un worktree propios. |
 | Auditar | Claude o Cora, siempre quien **no** implementó | Aplica la lista de auditoría y responde OK o REHACER. |
 
+**Dónde está la línea entre diseñar e implementar (norma de Sil, 21-12-2026):**
+
+- El modelo fuerte escribe el contrato, las definiciones de datos y las pruebas. **No escribe el código de la herramienta**, tampoco generadores, migraciones o scripts mecánicos, aunque acabe de escribir los datos que usan y tenga los ficheros abiertos: eso va en un encargo.
+- Excepción: los arreglos de pocas líneas y lo que exige razonar qué significa una cifra (qué cuenta una medida, un denominador, una simulación) los hace el fuerte. Delegarlos ha costado varias rondas de corrección.
+- Lo que escriba el fuerte también lo revisa a ciegas un modelo de otra familia. Si además tuvo que adaptar la comprobación, se le dice al revisor.
+- Al empezar el tramo se le dice a Sil quién hace cada parte.
+
+Por qué (21-12-2026, Urgencias R1.7d2): el modelo fuerte escribió unas 90 líneas del generador del catálogo a continuación de los datos, por inercia, con la norma general ya escrita.
+
 Que audite alguien que no implementó evita que el mismo criterio valide su propio trabajo. El test que hace de contrato tampoco lo audita quien lo escribió: en la vía OpenCode lo escribe quien diseña y el implementador no puede tocarlo; en la vía Pi lo escribe ODD a partir de criterios verificables y lo revisa el auditor.
 
 ## Flujo
