@@ -37,7 +37,7 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 
 - El modelo fuerte escribe el contrato, las definiciones de datos y las pruebas. **No escribe el código de la herramienta**, tampoco generadores, migraciones o scripts mecánicos, aunque acabe de escribir los datos que usan y tenga los ficheros abiertos: eso va en un encargo.
 - Excepción: los arreglos de pocas líneas y lo que exige razonar qué significa una cifra (qué cuenta una medida, un denominador, una simulación) los hace el fuerte. Delegarlos ha costado varias rondas de corrección.
-- Lo que escriba el fuerte también lo revisa a ciegas un modelo de otra familia. Si además tuvo que adaptar la comprobación, se le dice al revisor.
+- Lo que escriba el fuerte también lo revisa a ciegas un modelo de otra familia: DeepSeek, que gasta menos cuota (norma de Sil, 22-12-2026). GLM revisa lo que programa DeepSeek. Si además tuvo que adaptar la comprobación, se le dice al revisor.
 - Al empezar el tramo se le dice a Sil quién hace cada parte.
 
 Por qué (21-12-2026, Urgencias R1.7d2): el modelo fuerte escribió unas 90 líneas del generador del catálogo a continuación de los datos, por inercia, con la norma general ya escrita.
@@ -75,14 +75,14 @@ Que audite alguien que no implementó evita que el mismo criterio valide su prop
 | Mediana (M) | El auditor fuerte más un segundo revisor `opencode-go/glm-5.3-flash`. |
 | Sensible o de riesgo (datos clínicos o personales, permisos, borrados, pagos) | `opencode-go/glm-5.3-flash` como segundo revisor y, además, el ataque descrito más abajo. |
 
-Si GLM implementó, donde la tabla dice GLM revisa `opencode-go/deepseek-v4.1-flash`: quien revisa nunca es de la familia que implementó.
+Si implementó GLM o el modelo fuerte (Claude o Cora), donde la tabla dice GLM revisa `opencode-go/deepseek-v4.1-flash`: quien revisa nunca es de la familia que implementó.
 
 ## Segundo revisor (tareas M o sensibles)
 
 Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos entran en el único veredicto OK o REHACER.
 
 - **Modelo de otra familia** que el implementador y que el auditor, para que no compartan puntos ciegos:
-  - por defecto `opencode-go/glm-5.3-flash` en OpenCode; si GLM implementó, `opencode-go/deepseek-v4.1-flash`;
+  - por defecto `opencode-go/glm-5.3-flash` en OpenCode; si implementó GLM o el modelo fuerte, `opencode-go/deepseek-v4.1-flash`;
   - en trabajo **especialmente sensible o complejo**, antes de lanzarlo se pregunta a Sil si revisa GLM o Sol (`openai/gpt-6.2-sol`); decide según la cuota que quede. Sin su respuesta no se lanza Sol.
 - **Ciego**: recibe los criterios, el encargo o documento de tarea y el diff. Nunca la auditoría ni las conclusiones de quien diseñó.
 - **Zona completa, no solo el diff**: si el diff toca una regla de negocio o la forma en que se crea o cambia un dato, el revisor mira también las demás vías del código que cambian ese mismo dato o aplican esa misma regla (otra pantalla, otra orden, el generador automático, deshacer, importar), aunque el diff no las toque. El encargo nunca le pide «solo el cambio nuevo» ni «no repetir revisiones anteriores». Por qué (prueba del 20-12): en noviembre un revisor con encargo de «solo el cambio nuevo» aprobó una versión de Symphonia que tenía fallos graves; con encargo de zona completa, ese mismo modelo encontró 4 de los 5.
