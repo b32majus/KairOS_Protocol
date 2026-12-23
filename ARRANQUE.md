@@ -36,7 +36,7 @@ El cuello de botella no son los tests de Metis, sino las rondas de revisión alr
 - **Una sola auditoría por preparación**, hecha por Cora, con veredicto **OK** o **REHACER**. Nada de segundas revisiones, revisiones cruzadas, enmiendas ni dictámenes sobre la misma preparación.
 - **REHACER** lista solo defectos concretos (unidad, archivo, qué falla). Se arreglan por la vía acotada y **decide `prep-check`**, no otra auditoría completa.
 - **No se crean documentos de revisión** (WO, ENMIENDA, REVISION, DICTAMEN, DECISIONES) salvo que Sil los pida. Una decisión de Sil es una línea en el `HANDOFF.md` del trabajo.
-- **No se pide a Claude ni a otro agente** que revise algo ya auditado, salvo que Sil lo pida. Excepción fija: en DIA, el segundo revisor de las tareas M o sensibles forma parte de la única auditoría (`dia/README.md`, «Segundo revisor»).
+- **No se pide a Claude ni a otro agente** que revise algo ya auditado, salvo que Sil lo pida. Excepción fija: en DIA, el segundo revisor de las tareas de riesgo forma parte de la única auditoría (`dia/README.md`, «Segundo revisor»).
 - **Testigos solo nuevos**: un ticket no lista como testigo tests que ya ejecuta la suite del proyecto (`pnpm test`, `verify:*`). La suite ya corre en el gate.
 - Si dudas entre revisar otra vez o lanzar, lanza: el gate, el evaluador y el merge humano siguen ahí.
 
