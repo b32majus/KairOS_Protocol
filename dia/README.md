@@ -37,7 +37,7 @@ La elige el modelo que lidera el proyecto con Sil (Claude o Cora), según la tar
 
 - El modelo fuerte escribe el contrato, las definiciones de datos y las pruebas. **No escribe el código de la herramienta**, tampoco generadores, migraciones o scripts mecánicos, aunque acabe de escribir los datos que usan y tenga los ficheros abiertos: eso va en un encargo.
 - Excepción: los arreglos de pocas líneas y lo que exige razonar qué significa una cifra (qué cuenta una medida, un denominador, una simulación) los hace el fuerte. Delegarlos ha costado varias rondas de corrección.
-- Lo que escriba el fuerte también lo revisa a ciegas un modelo de otra familia: DeepSeek, que gasta menos cuota (norma de Sil, 22-12-2026). GLM revisa lo que programa DeepSeek. Si además tuvo que adaptar la comprobación, se le dice al revisor.
+- Lo que escriba el fuerte, si la tarea necesita revisión (ver «Quién revisa»), la revisa un modelo de otra familia: DeepSeek, que gasta menos cuota (norma de Sil, 22-12-2026). GLM revisa lo que programa DeepSeek. Si además tuvo que adaptar la comprobación, se le dice al revisor.
 - Al empezar el tramo se le dice a Sil quién hace cada parte.
 
 Por qué (21-12-2026, Urgencias R1.7d2): el modelo fuerte escribió unas 90 líneas del generador del catálogo a continuación de los datos, por inercia, con la norma general ya escrita.
@@ -55,7 +55,7 @@ Que audite alguien que no implementó evita que el mismo criterio valide su prop
 4. **Implementación.**
    - Vía Pi: `cd <repo>`, `pi`, y pedir `Implementa <ruta del documento>`. Sin interfaz: `pi -p "Implementa <ruta>"`. ODD explora, escribe el test, implementa y verifica en una rama y worktree propios, hace commit sin push y deja `<tarea>.ESTADO.md`.
    - Vía OpenCode: orden de lanzamiento de `dia/OPENCODE.md`, con el rol de implementador dentro de la propia orden.
-5. **Auditoría.** Se revisa el resultado con la lista de auditoría. En tareas M o sensibles incluye el segundo revisor (ver «Segundo revisor»).
+5. **Auditoría.** Se revisa el resultado con la lista de auditoría. Solo en tareas de riesgo incluye el segundo revisor (ver «Quién revisa»).
 6. **Registro de calidad.** Una línea en el registro del proyecto (`ARRANQUE.md` §6).
 7. **Publicar o mezclar.** Solo con GO de Sil; vale el GO en bloque de `ARRANQUE.md` §4. Solo se mezcla con CI en verde.
 8. **Limpiar.** Con el PR fusionado, quien cerró el tramo borra su worktree (`git worktree remove`, sin `--force`) y los temporales de comparación, antes de empezar otro tramo. Si no se puede (cambios sin guardar, alguien dentro), lo dice en el HANDOFF. Comprobación: `/srv/kairos-lab/herramientas/limpiar-worktrees --repo <repo>`.
@@ -67,17 +67,18 @@ Que audite alguien que no implementó evita que el mismo criterio valide su prop
 - **Sensible**: toca datos clínicos o personales, permisos o autenticación, migraciones o borrados, pagos o envíos a terceros. Si además es grande o desatendido, va a Metis.
 - Se dice el tamaño y si es sensible en la primera respuesta (`ARRANQUE.md` §5). En la duda, se trata como M.
 
-## Quién revisa según el tamaño (norma de Sil, 25-11; modelos según su decisión del 27-11)
+## Quién revisa (norma de Sil, 23-12-2026; sustituye a la del 25-11)
 
 | Tarea | Revisión |
 | --- | --- |
-| Pequeña (S) | Una auditoría, con `opencode-go/glm-5.3-flash` (`opencode-go/deepseek-v4.1-flash` si implementó GLM). |
-| Mediana (M) | El auditor fuerte más un segundo revisor `opencode-go/glm-5.3-flash`. |
-| Sensible o de riesgo (datos clínicos o personales, permisos, borrados, pagos) | `opencode-go/glm-5.3-flash` como segundo revisor y, además, el ataque descrito más abajo. |
+| Pequeña o mediana (aspecto, textos, pantallas, arreglos, lógica sin riesgo) | La auditoría del modelo fuerte y las pruebas. Sin segundo revisor. |
+| De riesgo: puede perder datos, toca seguridad, permisos, datos clínicos o personales, borrados o pagos, o puede llevar a una conclusión equivocada | La auditoría del fuerte más UNA revisión corta de `opencode-go/glm-5.3-flash`. |
+
+La revisión corta: 2 o 3 preguntas concretas, sin navegador ni recorridos, con `timeout 600` en la orden. Al cumplirse los 10 minutos vale lo que haya salido. Sin segunda ronda sobre los arreglos. Por qué: las revisiones amplias llegaron a 95 minutos y en los últimos tramos de Urgencias daban sobre todo detalles menores.
 
 Si implementó GLM o el modelo fuerte (Claude o Cora), donde la tabla dice GLM revisa `opencode-go/deepseek-v4.1-flash`: quien revisa nunca es de la familia que implementó.
 
-## Segundo revisor (tareas M o sensibles)
+## Segundo revisor (solo tareas de riesgo)
 
 Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos entran en el único veredicto OK o REHACER.
 
@@ -85,10 +86,10 @@ Forma parte de **la misma** auditoría, no es una ronda extra: sus hallazgos ent
   - por defecto `opencode-go/glm-5.3-flash` en OpenCode; si implementó GLM o el modelo fuerte, `opencode-go/deepseek-v4.1-flash`;
   - en trabajo **especialmente sensible o complejo**, antes de lanzarlo se pregunta a Sil si revisa GLM o Sol (`openai/gpt-6.2-sol`); decide según la cuota que quede. Sin su respuesta no se lanza Sol.
 - **Ciego**: recibe los criterios, el encargo o documento de tarea y el diff. Nunca la auditoría ni las conclusiones de quien diseñó.
-- **Zona completa, no solo el diff**: si el diff toca una regla de negocio o la forma en que se crea o cambia un dato, el revisor mira también las demás vías del código que cambian ese mismo dato o aplican esa misma regla (otra pantalla, otra orden, el generador automático, deshacer, importar), aunque el diff no las toque. El encargo nunca le pide «solo el cambio nuevo» ni «no repetir revisiones anteriores». Por qué (prueba del 20-12): en noviembre un revisor con encargo de «solo el cambio nuevo» aprobó una versión de Symphonia que tenía fallos graves; con encargo de zona completa, ese mismo modelo encontró 4 de los 5.
+- **Pocas preguntas, pero sin ceñirlas al diff**: dentro de esas 2 o 3 preguntas, si el diff toca una regla de negocio o la forma en que se crea o cambia un dato, el revisor mira también las demás vías del código que cambian ese mismo dato o aplican esa misma regla (otra pantalla, otra orden, el generador automático, deshacer, importar), aunque el diff no las toque. El encargo nunca le pide «solo el cambio nuevo» ni «no repetir revisiones anteriores». Por qué (prueba del 20-12): en noviembre un revisor con encargo de «solo el cambio nuevo» aprobó una versión de Symphonia que tenía fallos graves; con encargo de zona completa, ese mismo modelo encontró 4 de los 5.
 - **Solo lectura**: no edita ni arregla. Orden de lanzamiento en `dia/OPENCODE.md` §5.
 - El auditor comprueba cada hallazgo en el código: los confirmados van al REHACER; los descartados se anotan en una línea con el motivo.
-- **En tareas sensibles, además ataca.** El mismo segundo revisor (no uno más) recibe la orden de intentar romper lo que el diff toca, como lo haría alguien con malas intenciones. Revisar el diff no basta: un fallo de permisos o una clave a la vista pueden estar en código que el diff no muestra. Lo que intenta, según lo que exista en el proyecto:
+- **Permisos, claves o datos clínicos o personales: una de las preguntas es el ataque**, dentro del mismo tope. El revisor recibe la orden de intentar romper lo que el diff toca, como lo haría alguien con malas intenciones. Revisar el diff no basta: un fallo de permisos o una clave a la vista pueden estar en código que el diff no muestra. Lo que intenta, según lo que exista en el proyecto:
   - entrar sin sesión, o con la sesión de un usuario pedir los datos de otro;
   - probar contraseñas o códigos sin límite;
   - saltarse una regla de negocio por otra vía (otra pantalla, otra llamada, otro orden de pasos) en vez de por el botón que la oculta;
@@ -127,7 +128,7 @@ Tras **dos REHACER seguidos de la misma tarea**: parar y avisar a Sil. Puede que
 
 ## Revisión: una vez y basta (obligatorio)
 
-- **Una sola auditoría por entrega**, con veredicto OK o REHACER. Nada de segundas revisiones, revisiones cruzadas ni enmiendas sobre la misma entrega. El segundo revisor de las tareas M o sensibles es parte de esa única auditoría, no una revisión aparte.
+- **Una sola auditoría por entrega**, con veredicto OK o REHACER. Nada de segundas revisiones, revisiones cruzadas ni enmiendas sobre la misma entrega. El segundo revisor de las tareas de riesgo es parte de esa única auditoría, no una revisión aparte.
 - **REHACER** lista solo defectos concretos (archivo y qué falla). Tras el arreglo se comprueban **esos defectos**, no se repite la auditoría entera.
 - **No se crean documentos de revisión** (WO, ENMIENDA, REVISION, DICTAMEN, DECISIONES) salvo que Sil los pida. Una decisión de Sil es una línea en el `ESTADO.md` o el `HANDOFF.md`.
 - **No se pide a otro agente** que revise algo ya auditado, salvo que Sil lo pida.

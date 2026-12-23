@@ -29,7 +29,7 @@ herdr pane wait-output "$P" --regex '^__FIN rc=[0-9]+' --timeout 1800000
 
 ### 2. Segundo revisor ciego en su panel
 
-El revisor de las tareas M o sensibles (`dia/README.md`, «Segundo revisor») se lanza igual que el patrón 1, con la orden de `dia/OPENCODE.md` §5. Es parte de la única auditoría, no una revisión más.
+El revisor de las tareas de riesgo (`dia/README.md`, «Segundo revisor») se lanza igual que el patrón 1, con la orden de `dia/OPENCODE.md` §5. Es parte de la única auditoría, no una revisión más.
 
 ### 3. Mensajes entre sesiones de proyecto
 
